@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261209-233740-9996-AlgebraOTOCLongTimeMinimum",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Fix a nonempty sector type $(n_J,d_J)_{J=1}^{r}$ and let $D=\\sum_{J=1}^{r}n_Jd_J$. For any Hamiltonian with nondegenerate energy levels and nondegenerate nonzero energy gaps, consider the long-time average of the algebraic out-of-time-order correlator (A-OTOC) over the unitary conjugates of\n$$\n\\mathcal A=\\bigoplus_{J=1}^{r} I_{n_J}\\otimes\\mathcal L(\\mathbb C^{d_J}).\n$$\nIs its least value\n$$\nm=1-\\frac{\\sum_{J=1}^{r}d_J+\\sum_{J=1}^{r}n_J-r}{D},\n$$\nattained by aligning the Hamiltonian eigenbasis with the union of the tensor products of the two local orthonormal bases in each sector?\n\nEquivalently, fix $\\mathcal A$ and vary the unitary matrix $U$ whose columns are the Hamiltonian eigenbasis. Show that $m$ is the least value of $G(U)$, the average in Eq. (6) described below, over all such $U$. Proposition 2(i) and Appendix Eq. (A.15) give $G(I)=m$ for the distinguished sectorwise tensor-product basis.",
+          "title": "Andreadakis–Dallas–Zanardi conjecture on the minimum long-time algebraic out-of-time-order correlator",
+          "value": "The formula gives the exact least long-time scrambling attainable by varying the generalized tensor product structure at fixed sector dimensions and multiplicities."
+        },
+        "zh": {
+          "statement": "固定非空的扇区维数与重数 $(n_J,d_J)_{J=1}^{r}$，令 $D=\\sum_{J=1}^{r}n_Jd_J$。对任意能级及非零能隙均无简并的哈密顿量，在代数\n$$\n\\mathcal A=\\bigoplus_{J=1}^{r} I_{n_J}\\otimes\\mathcal L(\\mathbb C^{d_J})\n$$\n的所有酉共轭中，考察代数乱序关联函数（A-OTOC）的长期平均。其最小值是否为\n$$\nm=1-\\frac{\\sum_{J=1}^{r}d_J+\\sum_{J=1}^{r}n_J-r}{D},\n$$\n并且在哈密顿量本征基由各扇区的两个局部正交归一基作张量积、再取并集所得时达到？\n\n等价地，固定 $\\mathcal A$，让以哈密顿量本征向量为列的酉矩阵 $U$ 任意变化。证明 $m$ 是下述式 (6) 所给长期平均 $G(U)$ 的最小值。原文命题 2(i) 和附录式 (A.15) 已给出各扇区的标准张量积基所对应的值 $G(I)=m$。",
+          "title": "Andreadakis–Dallas–Zanardi 关于代数乱序关联函数长期平均最小值的猜想",
+          "value": "该公式给出扇区维数与重数固定时，遍历广义张量积分解所能达到的最小长期信息扰乱量。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Faidon Andreadakis",
+          "Emanuel Dallas",
+          "Paolo Zanardi"
+        ],
+        "locator": "arXiv:2312.13386v2, §IV, Conjecture (printed and PDF pp. 4–5), Eq. (10) on p. 5. The equivalent Hamiltonian formulation precedes the Conjecture on p. 4. §IV.A, p. 7, describes the reformulation over all unitary eigenbases.",
+        "path": "README.md",
+        "prior_credit": "Andreadakis, Dallas, and Zanardi derive the NRC formula in Proposition 1(ii) and prove the minimum for sector-preserving NRC Hamiltonians in Proposition 2(i), including the distinguished product-basis value in Appendix Eq. (A.15). Proposition 2(ii) proves the unrestricted result for a single sector. TrureTuring’s AlgebraOTOCLongTimeMinimum.result establishes the least value over every unitary eigenbasis for all fixed sector types.",
+        "revision": "29f13ea62d088175bfa7a1e8bddd061239355b8c",
+        "sha256": "eb3144ab220e89ff288326e8b2be11833d42f3f2298b894c4fb59f0306a2afeb"
+      },
+      "state": "preparing",
+      "target_digest": "67701e7ed07ff67df926a13202d8f763b537bfafce5b35a46c856196af73bd24"
+    }
+  }
 }
