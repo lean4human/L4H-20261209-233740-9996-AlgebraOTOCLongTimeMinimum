@@ -24,6 +24,30 @@
           "value": "该公式给出扇区维数与重数固定时，遍历广义张量积分解所能达到的最小长期信息扰乱量。"
         }
       },
+      "review": {
+        "boundary_cases": "The hypotheses include one sector and positive dimensions equal to one. The physical nonempty space excludes the empty direct sum and all zero-dimensional sector factors.",
+        "correspondence": {
+          "conclusion": "The specified real number from Eq. (10) is a lower bound on every Eq. (6) value and belongs to the range of those values. Proposition 2(i) and Eq. (A.15) identify the distinguished product basis as an attaining basis.",
+          "correspondence": "The frozen file uses the finite sigma index and explicit projections, kernels and crossed traces, then states IsLeast for the range of the Eq. (6) objective. This is the conjectured universal lower bound with attainment.",
+          "definitions": "Section II Eqs. (2)–(3) determine the blocks, algebra and commutant. Proposition 1(ii) gives the kernels and objective, with the half-diagonal corrections fixed by Appendix Eqs. (A.6)–(A.8).",
+          "hypotheses": "The sector count and both local dimensions are positive. The columns of a full complex unitary range over the orthonormal bases with admissible full-NRC spectra, and the objective is independent of the choice of those spectra.",
+          "reviewer": "site-review-BiRpJkYx9K3NIezTxScIhFFzYB0WD0pQOqMWNXGFkCY",
+          "scope": "The original conjecture includes bases mixing sectors. The original paper establishes the sector-preserving and single-sector cases, and the fixed TrureTuring theorem covers all sectors. Section V also records a separate open-system research direction.",
+          "source_statement": "Section IV of arXiv:2312.13386v2 asks for the A-OTOC minimum over the fixed structural class of isomorphic algebras under full NRC. The equivalent unitary-eigenbasis version is set out on pp. 4 and 7."
+        },
+        "dependencies": "Target.lean imports Mathlib and gives standalone definitions. The separate Solution.lean imports the pinned TrureTuring module and specializes its proved claim to the nonempty-sector case.",
+        "domains": "The finite sigma index models the full complex Hilbert space and has cardinal D. Every complex unitary for this index contributes a real objective value to the range.",
+        "evidence": {
+          "audit_sha256": "79f7ee78d507070529fd45a8b424136f9554405e86ecd7061927d3b6ed61d2bf",
+          "owner_pull_request": 1,
+          "proposal_sha256": "4336e17e832438a6b99cb48dfedc5e0b75428bd13f93a031ba0497f77dcec8fb"
+        },
+        "nonvacuity": "The sector data give D greater than zero, all projection denominators are nonzero, and the identity unitary realizes the candidate value by the product-basis calculation.",
+        "preparer": "site-publication-29f13ea62d088175bfa7a1e8bddd061239355b8c",
+        "reviewer": "site-review-BiRpJkYx9K3NIezTxScIhFFzYB0WD0pQOqMWNXGFkCY",
+        "source_sha256": "eb3144ab220e89ff288326e8b2be11833d42f3f2298b894c4fb59f0306a2afeb",
+        "target_digest": "67701e7ed07ff67df926a13202d8f763b537bfafce5b35a46c856196af73bd24"
+      },
       "source": {
         "authors": [
           "Faidon Andreadakis",
@@ -36,7 +60,7 @@
         "revision": "29f13ea62d088175bfa7a1e8bddd061239355b8c",
         "sha256": "eb3144ab220e89ff288326e8b2be11833d42f3f2298b894c4fb59f0306a2afeb"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "67701e7ed07ff67df926a13202d8f763b537bfafce5b35a46c856196af73bd24"
     }
   }

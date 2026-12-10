@@ -1,0 +1,107 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Fix a nonempty sector type $(n_J,d_J)_{J=1}^{r}$ and let $D=\\sum_{J=1}^{r}n_Jd_J$. For any Hamiltonian with nondegenerate energy levels and nondegenerate nonzero energy gaps, consider the long-time average of the algebraic out-of-time-order correlator (A-OTOC) over the unitary conjugates of\n$$\n\\mathcal A=\\bigoplus_{J=1}^{r} I_{n_J}\\otimes\\mathcal L(\\mathbb C^{d_J}).\n$$",
+      "id": "sector-type",
+      "lean_fragment": "variable {r : ℕ} (n d : Fin r → ℕ)\n\n/-- Basis indices for the direct sum of the sector tensor products. -/\nabbrev AlgebraOTOC.Idx := Σ J : Fin r, Fin (n J) × Fin (d J)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Equivalently, fix $\\mathcal A$ and vary the unitary matrix $U$ whose columns are the Hamiltonian eigenbasis. Show that $m$ is the least value of $G(U)$, the average in Eq. (6) described below, over all such $U$. Proposition 2(i) and Appendix Eq. (A.15) give $G(I)=m$ for the distinguished sectorwise tensor-product basis.",
+      "id": "full-nrc-and-eigenbases",
+      "lean_fragment": "  ∀ (r : ℕ) (n d : Fin r → ℕ), 0 < r → (∀ J, 0 < n J) → (∀ J, 0 < d J) →\n    IsLeast (Set.range fun U : unitaryGroup (AlgebraOTOC.Idx n d) ℂ => AlgebraOTOC.lta n d U)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each $n_J,d_J$ is a positive integer. The Hilbert space is $\\mathcal H=\\bigoplus_{J=1}^{r}\\mathbb C^{n_J}\\otimes\\mathbb C^{d_J}$, and the commutant is $\\mathcal A'=\\bigoplus_{J=1}^{r}\\mathcal L(\\mathbb C^{n_J})\\otimes I_{d_J}$. The sector count $r$ equals the center dimension $d_{\\mathcal Z}$. The algebra and its conjugates have the same sector dimensions and multiplicities.\n\nThe full non-resonance condition (NRC) makes the long-time average depend only on the orthonormal eigenbasis. Any such basis can be given a spectrum satisfying NRC, for example by taking distinct powers of two as the energies. Let $\\phi_k$ be the $k$-th column of $U$ in the distinguished basis of $\\mathcal H$ and set $\\Pi_k=|\\phi_k\\rangle\\langle\\phi_k|$. For $\\mathcal X\\in\\{\\mathcal A,\\mathcal A'\\}$, let $P_{\\mathcal X}$ be the Hilbert–Schmidt projection onto $\\mathcal X$. On the diagonal sector block $X_J$ of an operator $X$, the two projections are\n$$\n\\begin{aligned}\nP_{\\mathcal A}(X)&=\\bigoplus_J (I_{n_J}/n_J)\\otimes\\operatorname{Tr}_{n_J}(X_J),\\\\\nP_{\\mathcal A'}(X)&=\\bigoplus_J \\operatorname{Tr}_{d_J}(X_J)\\otimes (I_{d_J}/d_J).\n\\end{aligned}\n$$",
+      "id": "partial-trace-projections",
+      "lean_fragment": "/-- Trace out the first factor of a sector. -/\nnoncomputable def AlgebraOTOC.partialTraceLeft {A B : Type*} [Fintype A]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix B B ℂ :=\n  fun b b' => ∑ a, joint (a, b) (a, b')\n\n/-- Trace out the second factor of a sector. -/\nnoncomputable def AlgebraOTOC.partialTraceRight {A B : Type*} [Fintype B]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix A A ℂ :=\n  fun a a' => ∑ b, joint (a, b) (a', b)\n\n/-- Hilbert–Schmidt projection onto the algebra in Eq. (3). -/\nnoncomputable def AlgebraOTOC.projA (X : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ) :\n    Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ :=\n  blockDiagonal' fun J => ((n J : ℂ)⁻¹) •\n    ((1 : Matrix (Fin (n J)) (Fin (n J)) ℂ) ⊗ₖ\n      AlgebraOTOC.partialTraceLeft (blockDiag' X J))\n\n/-- Hilbert–Schmidt projection onto the commutant in Eq. (3). -/\nnoncomputable def AlgebraOTOC.projAc (X : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ) :\n    Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ :=\n  blockDiagonal' fun J => ((d J : ℂ)⁻¹) •\n    (AlgebraOTOC.partialTraceRight (blockDiag' X J) ⊗ₖ\n      (1 : Matrix (Fin (d J)) (Fin (d J)) ℂ))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n\\begin{aligned}\nR^{(0),\\mathcal X}_{lk}&=\\|P_{\\mathcal X}(|\\phi_k\\rangle\\langle\\phi_l|)\\|_{\\mathrm{HS}}^2,\\\\\nR^{(1),\\mathcal X}_{kl}&=\\langle P_{\\mathcal X}(\\Pi_k),P_{\\mathcal X}(\\Pi_l)\\rangle_{\\mathrm{HS}} .\n\\end{aligned}\n$$",
+      "id": "kernel-entries",
+      "lean_fragment": "/-- The rank-one operator formed from columns k and l of U. -/\ndef AlgebraOTOC.ketBra (U : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ)\n    (k l : AlgebraOTOC.Idx n d) : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ :=\n  vecMulVec (fun i => U i k) (fun j => star (U j l))\n\n/-- The squared Hilbert–Schmidt norm of the projected ket-bra, at entry (l, k). -/\nnoncomputable def AlgebraOTOC.R0\n    (P : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ →\n      Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ)\n    (U : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ) :\n    Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℝ :=\n  fun l k =>\n    (trace ((P (AlgebraOTOC.ketBra U k l))ᴴ * P (AlgebraOTOC.ketBra U k l))).re\n\n/-- The Hilbert–Schmidt Gram matrix of projected eigenprojectors. -/\nnoncomputable def AlgebraOTOC.R1\n    (P : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ →\n      Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ)\n    (U : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ) :\n    Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℝ :=\n  fun k l =>\n    (trace ((P (AlgebraOTOC.ketBra U k k))ᴴ * P (AlgebraOTOC.ketBra U l l))).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $M_{\\mathrm{diag}}$ for the diagonal part of $M$, and $\\mathcal X'$ for the other member of the pair. Eq. (6), with the diagonal subtraction from Appendix Eq. (A.6), gives\n$$\nG(U)=1-\\frac{1}{D}\\sum_{\\mathcal X\\in\\{\\mathcal A,\\mathcal A'\\}}\n\\left(\\operatorname{Tr}(R^{(0),\\mathcal X}R^{(1),\\mathcal X'})\n-\\frac12\\operatorname{Tr}\\!\\left(R^{(0),\\mathcal X}_{\\mathrm{diag}}R^{(1),\\mathcal X'}_{\\mathrm{diag}}\\right)\\right).\n$$",
+      "id": "eq6-average",
+      "lean_fragment": "/-- One cross term of Eq. (6), with the diagonal correction of Appendix Eq. (A.6). -/\nnoncomputable def AlgebraOTOC.term\n    (R0X R1X' : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℝ) : ℝ :=\n  trace (R0X * R1X') - 1 / 2 * trace (diagonal (diag R0X) * diagonal (diag R1X'))\n\nvariable (n d)\n\n/-- The NRC long-time average of Eq. (6) for the eigenbasis given by U. -/\nnoncomputable def AlgebraOTOC.lta (U : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ) : ℝ :=\n  1 - 1 / ((∑ J, n J * d J : ℕ) : ℝ) *\n    (AlgebraOTOC.term (AlgebraOTOC.R0 (AlgebraOTOC.projA n d) U)\n        (AlgebraOTOC.R1 (AlgebraOTOC.projAc n d) U) +\n      AlgebraOTOC.term (AlgebraOTOC.R0 (AlgebraOTOC.projAc n d) U)\n        (AlgebraOTOC.R1 (AlgebraOTOC.projA n d) U))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is its least value\n$$\nm=1-\\frac{\\sum_{J=1}^{r}d_J+\\sum_{J=1}^{r}n_J-r}{D},\n$$\nattained by aligning the Hamiltonian eigenbasis with the union of the tensor products of the two local orthonormal bases in each sector?\n\nEquivalently, fix $\\mathcal A$ and vary the unitary matrix $U$ whose columns are the Hamiltonian eigenbasis. Show that $m$ is the least value of $G(U)$, the average in Eq. (6) described below, over all such $U$. Proposition 2(i) and Appendix Eq. (A.15) give $G(I)=m$ for the distinguished sectorwise tensor-product basis.",
+      "id": "least-value-and-attainment",
+      "lean_fragment": "/-- The value of Eq. (10) is attained and bounds Eq. (6) below over every eigenbasis. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (r : ℕ) (n d : Fin r → ℕ), 0 < r → (∀ J, 0 < n J) → (∀ J, 0 < d J) →\n    IsLeast (Set.range fun U : unitaryGroup (AlgebraOTOC.Idx n d) ℂ => AlgebraOTOC.lta n d U)\n      (1 - (((∑ J, d J : ℕ) : ℝ) + ((∑ J, n J : ℕ) : ℝ) - r) / ((∑ J, n J * d J : ℕ) : ℝ))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-29f13ea62d088175bfa7a1e8bddd061239355b8c",
+  "reading": {
+    "en": {
+      "contribution": "For every nonempty sector type, the target fixes the Eq. (6) objective and expresses the exact attained minimum in Eq. (10) over the full unitary eigenbasis domain.",
+      "credit": "Faidon Andreadakis, Emanuel Dallas, and Paolo Zanardi posed the conjecture in Section IV and established the cases in Proposition 2. The general fixed formal proof is credited to TrureTuring at revision b253d330cf4d798996da941c53ba792e34f46e40.",
+      "motivation": "The paper uses the long-time A-OTOC under full non-resonance to study which generalized tensor-product structures preserve information under closed-system dynamics.",
+      "statement": "Fix a nonempty sector type $(n_J,d_J)_{J=1}^{r}$ and let $D=\\sum_{J=1}^{r}n_Jd_J$. For any Hamiltonian with nondegenerate energy levels and nondegenerate nonzero energy gaps, consider the long-time average of the algebraic out-of-time-order correlator (A-OTOC) over the unitary conjugates of\n$$\n\\mathcal A=\\bigoplus_{J=1}^{r} I_{n_J}\\otimes\\mathcal L(\\mathbb C^{d_J}).\n$$\nIs its least value\n$$\nm=1-\\frac{\\sum_{J=1}^{r}d_J+\\sum_{J=1}^{r}n_J-r}{D},\n$$\nattained by aligning the Hamiltonian eigenbasis with the union of the tensor products of the two local orthonormal bases in each sector?\n\nEquivalently, fix $\\mathcal A$ and vary the unitary matrix $U$ whose columns are the Hamiltonian eigenbasis. Show that $m$ is the least value of $G(U)$, the average in Eq. (6) described below, over all such $U$. Proposition 2(i) and Appendix Eq. (A.15) give $G(I)=m$ for the distinguished sectorwise tensor-product basis.",
+      "title": "Andreadakis–Dallas–Zanardi conjecture on the minimum long-time algebraic out-of-time-order correlator"
+    },
+    "zh": {
+      "contribution": "形式化目标固定式 (6) 的长期平均，对每个非空扇区类型遍历所有酉本征基，并用 IsLeast 表达式 (10) 的下界与可达性。",
+      "credit": "Faidon Andreadakis、Emanuel Dallas 和 Paolo Zanardi 在第 IV 节提出猜想，并在命题 2 证明保扇区及单扇区情形。一般命题的固定形式化解答归于 TrureTuring 提交 b253d330cf4d798996da941c53ba792e34f46e40。",
+      "motivation": "论文以完全无共振条件下的长期代数乱序关联函数研究封闭系统的广义张量积分解，以长期信息扰乱程度评价不同分解。",
+      "statement": "固定非空的扇区维数与重数 $(n_J,d_J)_{J=1}^{r}$，令 $D=\\sum_{J=1}^{r}n_Jd_J$。对任意能级及非零能隙均无简并的哈密顿量，在代数\n$$\n\\mathcal A=\\bigoplus_{J=1}^{r} I_{n_J}\\otimes\\mathcal L(\\mathbb C^{d_J})\n$$\n的所有酉共轭中，考察代数乱序关联函数（A-OTOC）的长期平均。其最小值是否为\n$$\nm=1-\\frac{\\sum_{J=1}^{r}d_J+\\sum_{J=1}^{r}n_J-r}{D},\n$$\n并且在哈密顿量本征基由各扇区的两个局部正交归一基作张量积、再取并集所得时达到？\n\n等价地，固定 $\\mathcal A$，让以哈密顿量本征向量为列的酉矩阵 $U$ 任意变化。证明 $m$ 是下述式 (6) 所给长期平均 $G(U)$ 的最小值。原文命题 2(i) 和附录式 (A.15) 已给出各扇区的标准张量积基所对应的值 $G(I)=m$。",
+      "title": "Andreadakis–Dallas–Zanardi 关于代数乱序关联函数长期平均最小值的猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-233740-9996-AlgebraOTOCLongTimeMinimum",
+  "review_scope": {
+    "boundary_cases": "The hypotheses include one sector and positive dimensions equal to one. The physical nonempty space excludes the empty direct sum and all zero-dimensional sector factors.",
+    "correspondence": {
+      "conclusion": "The specified real number from Eq. (10) is a lower bound on every Eq. (6) value and belongs to the range of those values. Proposition 2(i) and Eq. (A.15) identify the distinguished product basis as an attaining basis.",
+      "correspondence": "The frozen file uses the finite sigma index and explicit projections, kernels and crossed traces, then states IsLeast for the range of the Eq. (6) objective. This is the conjectured universal lower bound with attainment.",
+      "definitions": "Section II Eqs. (2)–(3) determine the blocks, algebra and commutant. Proposition 1(ii) gives the kernels and objective, with the half-diagonal corrections fixed by Appendix Eqs. (A.6)–(A.8).",
+      "hypotheses": "The sector count and both local dimensions are positive. The columns of a full complex unitary range over the orthonormal bases with admissible full-NRC spectra, and the objective is independent of the choice of those spectra.",
+      "reviewer": "site-review-BiRpJkYx9K3NIezTxScIhFFzYB0WD0pQOqMWNXGFkCY",
+      "scope": "The original conjecture includes bases mixing sectors. The original paper establishes the sector-preserving and single-sector cases, and the fixed TrureTuring theorem covers all sectors. Section V also records a separate open-system research direction.",
+      "source_statement": "Section IV of arXiv:2312.13386v2 asks for the A-OTOC minimum over the fixed structural class of isomorphic algebras under full NRC. The equivalent unitary-eigenbasis version is set out on pp. 4 and 7."
+    },
+    "dependencies": "Target.lean imports Mathlib and gives standalone definitions. The separate Solution.lean imports the pinned TrureTuring module and specializes its proved claim to the nonempty-sector case.",
+    "domains": "The finite sigma index models the full complex Hilbert space and has cardinal D. Every complex unitary for this index contributes a real objective value to the range.",
+    "nonvacuity": "The sector data give D greater than zero, all projection denominators are nonzero, and the identity unitary realizes the candidate value by the product-basis calculation.",
+    "preparer": "site-publication-29f13ea62d088175bfa7a1e8bddd061239355b8c",
+    "reviewer": "site-review-BiRpJkYx9K3NIezTxScIhFFzYB0WD0pQOqMWNXGFkCY",
+    "source_sha256": "eb3144ab220e89ff288326e8b2be11833d42f3f2298b894c4fb59f0306a2afeb",
+    "target_digest": "67701e7ed07ff67df926a13202d8f763b537bfafce5b35a46c856196af73bd24"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Faidon Andreadakis",
+      "Emanuel Dallas",
+      "Paolo Zanardi"
+    ],
+    "locator": "arXiv:2312.13386v2, §IV, Conjecture (printed and PDF pp. 4–5), Eq. (10) on p. 5. The equivalent Hamiltonian formulation precedes the Conjecture on p. 4. §IV.A, p. 7, describes the reformulation over all unitary eigenbases.",
+    "path": "README.md",
+    "prior_credit": "Andreadakis, Dallas, and Zanardi derive the NRC formula in Proposition 1(ii) and prove the minimum for sector-preserving NRC Hamiltonians in Proposition 2(i), including the distinguished product-basis value in Appendix Eq. (A.15). Proposition 2(ii) proves the unrestricted result for a single sector. TrureTuring’s AlgebraOTOCLongTimeMinimum.result establishes the least value over every unitary eigenbasis for all fixed sector types.",
+    "revision": "29f13ea62d088175bfa7a1e8bddd061239355b8c",
+    "sha256": "eb3144ab220e89ff288326e8b2be11833d42f3f2298b894c4fb59f0306a2afeb"
+  },
+  "source_digest": "eb3144ab220e89ff288326e8b2be11833d42f3f2298b894c4fb59f0306a2afeb",
+  "sources": {
+    "README.md": {
+      "sha256": "eb3144ab220e89ff288326e8b2be11833d42f3f2298b894c4fb59f0306a2afeb"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped Kronecker BigOperators\n\nvariable {r : ℕ} (n d : Fin r → ℕ)\n\n/-- Basis indices for the direct sum of the sector tensor products. -/\nabbrev AlgebraOTOC.Idx := Σ J : Fin r, Fin (n J) × Fin (d J)\n\n/-- Trace out the first factor of a sector. -/\nnoncomputable def AlgebraOTOC.partialTraceLeft {A B : Type*} [Fintype A]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix B B ℂ :=\n  fun b b' => ∑ a, joint (a, b) (a, b')\n\n/-- Trace out the second factor of a sector. -/\nnoncomputable def AlgebraOTOC.partialTraceRight {A B : Type*} [Fintype B]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix A A ℂ :=\n  fun a a' => ∑ b, joint (a, b) (a', b)\n\n/-- Hilbert–Schmidt projection onto the algebra in Eq. (3). -/\nnoncomputable def AlgebraOTOC.projA (X : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ) :\n    Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ :=\n  blockDiagonal' fun J => ((n J : ℂ)⁻¹) •\n    ((1 : Matrix (Fin (n J)) (Fin (n J)) ℂ) ⊗ₖ\n      AlgebraOTOC.partialTraceLeft (blockDiag' X J))\n\n/-- Hilbert–Schmidt projection onto the commutant in Eq. (3). -/\nnoncomputable def AlgebraOTOC.projAc (X : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ) :\n    Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ :=\n  blockDiagonal' fun J => ((d J : ℂ)⁻¹) •\n    (AlgebraOTOC.partialTraceRight (blockDiag' X J) ⊗ₖ\n      (1 : Matrix (Fin (d J)) (Fin (d J)) ℂ))\n\nvariable {n d}\n\n/-- The rank-one operator formed from columns k and l of U. -/\ndef AlgebraOTOC.ketBra (U : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ)\n    (k l : AlgebraOTOC.Idx n d) : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ :=\n  vecMulVec (fun i => U i k) (fun j => star (U j l))\n\n/-- The squared Hilbert–Schmidt norm of the projected ket-bra, at entry (l, k). -/\nnoncomputable def AlgebraOTOC.R0\n    (P : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ →\n      Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ)\n    (U : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ) :\n    Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℝ :=\n  fun l k =>\n    (trace ((P (AlgebraOTOC.ketBra U k l))ᴴ * P (AlgebraOTOC.ketBra U k l))).re\n\n/-- The Hilbert–Schmidt Gram matrix of projected eigenprojectors. -/\nnoncomputable def AlgebraOTOC.R1\n    (P : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ →\n      Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ)\n    (U : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ) :\n    Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℝ :=\n  fun k l =>\n    (trace ((P (AlgebraOTOC.ketBra U k k))ᴴ * P (AlgebraOTOC.ketBra U l l))).re\n\n/-- One cross term of Eq. (6), with the diagonal correction of Appendix Eq. (A.6). -/\nnoncomputable def AlgebraOTOC.term\n    (R0X R1X' : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℝ) : ℝ :=\n  trace (R0X * R1X') - 1 / 2 * trace (diagonal (diag R0X) * diagonal (diag R1X'))\n\nvariable (n d)\n\n/-- The NRC long-time average of Eq. (6) for the eigenbasis given by U. -/\nnoncomputable def AlgebraOTOC.lta (U : Matrix (AlgebraOTOC.Idx n d) (AlgebraOTOC.Idx n d) ℂ) : ℝ :=\n  1 - 1 / ((∑ J, n J * d J : ℕ) : ℝ) *\n    (AlgebraOTOC.term (AlgebraOTOC.R0 (AlgebraOTOC.projA n d) U)\n        (AlgebraOTOC.R1 (AlgebraOTOC.projAc n d) U) +\n      AlgebraOTOC.term (AlgebraOTOC.R0 (AlgebraOTOC.projAc n d) U)\n        (AlgebraOTOC.R1 (AlgebraOTOC.projA n d) U))\n\n/-- The value of Eq. (10) is attained and bounds Eq. (6) below over every eigenbasis. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (r : ℕ) (n d : Fin r → ℕ), 0 < r → (∀ J, 0 < n J) → (∀ J, 0 < d J) →\n    IsLeast (Set.range fun U : unitaryGroup (AlgebraOTOC.Idx n d) ℂ => AlgebraOTOC.lta n d U)\n      (1 - (((∑ J, d J : ℕ) : ℝ) + ((∑ J, n J : ℕ) : ℝ) - r) / ((∑ J, n J * d J : ℕ) : ℝ))\n",
+    "state": "preparing",
+    "target_digest": "67701e7ed07ff67df926a13202d8f763b537bfafce5b35a46c856196af73bd24"
+  },
+  "target_id": "proposition"
+}
