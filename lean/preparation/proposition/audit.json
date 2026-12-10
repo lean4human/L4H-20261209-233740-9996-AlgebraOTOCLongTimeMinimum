@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "One sector and factors of size one are permitted. The zero-sector direct sum is outside the finite physical setting of the conjecture.",
+      "clause": "sector-type",
+      "conclusion": "The fixed algebra acts by identity on the n factor and by a full matrix algebra on the d factor. Its conjugates keep the structural data fixed.",
+      "definitions": "The index Σ J : Fin r, Fin (n J) × Fin (d J) describes the direct sum of sector tensor products. Its cardinal is D = Σ J, n J*d J.",
+      "dependencies": "The direct-sum and tensor-product descriptions are from Section II, Eqs. (2)–(3). The Lean model uses ordinary Mathlib finite index types.",
+      "hypotheses": "The physical Hilbert space has at least one sector, and the positive dimensions and multiplicities keep every listed sector nonzero.",
+      "nonvacuity": "A sector exists because r is positive, and each index factor has an element by positivity, so the complex matrix index is nonempty.",
+      "quantifiers": "Each fixed instance belongs to a family indexed by an arbitrary finite positive sector count and two dimension functions on that sector set.",
+      "scope_and_credit": "Andreadakis, Dallas, and Zanardi supply the structural decomposition. The target retains arbitrary sector data as in their Section IV conjecture.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A one-dimensional space has no nonzero gaps and still admits an NRC spectrum. Multiple sectors impose no block-diagonal restriction on the search.",
+      "clause": "full-nrc-and-eigenbases",
+      "conclusion": "The fixed-algebra range consists of the same long-time values as the unitary conjugacy class of the algebra for any fixed full-NRC Hamiltonian.",
+      "definitions": "Unitary covariance in Section IV sends conjugation of the algebra to the opposite conjugation of the dynamics. Section IV.A represents a moving eigenbasis by the columns of a unitary.",
+      "dependencies": "Section IV, p. 4 gives covariance, Section IV.A, p. 7 identifies the unitary domain, and Proposition 1(ii) identifies the basis-only average.",
+      "hypotheses": "Full NRC requires nondegenerate levels and nondegenerate ordered nonzero gaps. Distinct powers of two realize it for any orthonormal basis because a positive difference determines its smaller exponent by its power of two factor and then determines its larger exponent.",
+      "nonvacuity": "A prescribed orthonormal basis can be given the stated distinct energies, and the identity matrix is among the unitaries of every allowed sector type.",
+      "quantifiers": "For each fixed structural type, the Lean range includes every complex unitary on the full index. Columns may mix distinct sectors.",
+      "scope_and_credit": "The authors frame the search as a closed-system full-NRC conjecture. Their open-system research direction in Section V has a different scope.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "If n J or d J equals one, its identity and scalar normalization still make sense. Blocks joining different sectors are discarded in both projections.",
+      "clause": "partial-trace-projections",
+      "conclusion": "The resulting operators are the Hilbert–Schmidt projections onto the algebra and onto its commutant, respectively, as specified on p. 3.",
+      "definitions": "projA traces the n factor and restores I_n/n, while projAc traces the d factor and restores I_d/d. The additive blocks implement the two projections.",
+      "dependencies": "The projection paragraph preceding Section III and Appendix Section 2 give the normalizations. Lean defines both sums locally and uses blockDiag and blockDiagonal operations from Mathlib.",
+      "hypotheses": "The local dimension factors are positive, so the scalar inverses in the projections are the reciprocals of nonzero dimensions.",
+      "nonvacuity": "On each allowed index at least one block is present, and the projection applies to any matrix of that index, including the identity or any eigenprojector.",
+      "quantifiers": "For each sector and every full-space operator X, both projections use the corresponding diagonal block before taking the local partial trace.",
+      "scope_and_credit": "The projection formulas are definitions from the paper and are used in the same algebra and commutant order in the frozen file.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The entries with k equal to l are included in both kernels, and the repeated contributions from those entries are corrected by the next clause.",
+      "clause": "kernel-entries",
+      "conclusion": "The Lean conjugate transpose and trace compute the squared norm and the Gram product. Taking their real parts gives the real entries used in Eq. (6).",
+      "definitions": "R0 at (l,k) is the squared Hilbert–Schmidt norm of the projected ket-bra with ket k and bra l. R1 at (k,l) is the projected eigenprojector Gram entry.",
+      "dependencies": "The definitions follow Proposition 1(ii), p. 3 and Appendix Eqs. (A.7)–(A.8). ketBra uses conjugation on the bra column.",
+      "hypotheses": "The columns yield rank-one orthogonal eigenprojectors under full NRC. The projections preserve adjoints, so the Gram entries of Hermitian inputs are real.",
+      "nonvacuity": "For any allowed unitary and any column, the diagonal ket-bra exists and gives the input for both kernels at that index.",
+      "quantifiers": "Both kernels range over all ordered pairs of columns of an arbitrary complex unitary and are formed separately for each of the two projections.",
+      "scope_and_credit": "The indices and normalization implement the authors’ Eq. (6) kernels, which supply the objective of their conjecture.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The diagonal correction still applies when D equals one, and both ordered terms are present even if the algebra and the commutant coincide.",
+      "clause": "eq6-average",
+      "conclusion": "lta adds the two crossed terms, multiplies by 1/D and subtracts the result from 1. The Lean term uses one half-weighted diagonal subtraction per cross term.",
+      "definitions": "Each term is the trace of the product of R0 for one algebra with R1 for the other, minus one half the trace of the product of their diagonal parts.",
+      "dependencies": "Appendix Eq. (A.6) subtracts the duplicated diagonal contribution, and Eqs. (A.7)–(A.8) identify both trace pairs. They fix the subtraction despite the repeated minus at the printed Eq. (6) line break.",
+      "hypotheses": "Eq. (6) represents the exact long-time average under full NRC. Positive sector dimensions and a nonempty sector set give a positive D.",
+      "nonvacuity": "For the identity basis both terms are defined, and Eq. (A.15) gives the corresponding value of the whole expression.",
+      "quantifiers": "For every admitted unitary eigenbasis, the expression sums over exactly two choices, the algebra and its commutant.",
+      "scope_and_credit": "Proposition 1(ii) is the authors’ exact NRC formula. Their new question in Section IV is the minimum of that objective over the full family.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For r equal to one, the formula reduces to Eq. (9). Factors of size one remain allowed, including the one-dimensional case where the minimum is zero.",
+      "clause": "least-value-and-attainment",
+      "conclusion": "IsLeast asserts both membership of m in the range and m ≤ G(U) for every U. Proposition 2(i) and Eq. (A.15) identify I as a specific witness, also used in the fixed result.",
+      "definitions": "The real candidate is 1 minus the quotient with numerator Σ d_J + Σ n_J − r and denominator Σ(n_J*d_J). The subtraction by r is the paper’s center dimension.",
+      "dependencies": "Section IV Eq. (10) specifies the value. Proposition 2(i) and Appendix Eqs. (A.14)–(A.15) give its attainment. The frozen upstream result supplies the lower bound for the full unitary domain at the pinned revision.",
+      "hypotheses": "The variable r is restricted to positive counts as required by the nonempty Hilbert space, and the full-NRC reduction is used before the minimum is asserted.",
+      "nonvacuity": "The identity matrix on the sector-index space is unitary and represents the standard sectorwise product basis. Eq. (A.15) gives G(I) = m.",
+      "quantifiers": "For every positive sector count and every pair of pointwise positive dimension functions, the lower-bound part of IsLeast applies to all unitary eigenbases.",
+      "scope_and_credit": "Andreadakis, Dallas, and Zanardi prove the sector-preserving and single-sector results in Proposition 2. TrureTuring’s result proves the general attained minimum, as originally conjectured in Section IV.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "4336e17e832438a6b99cb48dfedc5e0b75428bd13f93a031ba0497f77dcec8fb",
+  "repository": "lean4human/L4H-20261209-233740-9996-AlgebraOTOCLongTimeMinimum",
+  "reviewer_operation": "site-review-BiRpJkYx9K3NIezTxScIhFFzYB0WD0pQOqMWNXGFkCY",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The six clauses cover the fixed sector type, full NRC and the algebra–eigenbasis duality, both projections, both kernels, the complete Eq. (6) objective, and the lower-bound and attainment parts of Eq. (10). Section IV.A and Appendix Section 4 revisit the same full-unitary search. Section V repeats the conjecture and separately suggests studying open-system behavior without specifying a proposition.",
+  "source_digest": "eb3144ab220e89ff288326e8b2be11833d42f3f2298b894c4fb59f0306a2afeb",
+  "target_id": "proposition"
+}
